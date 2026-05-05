@@ -1,0 +1,15 @@
+﻿source,target,capacity
+PDC_Core,Spine_1,800
+PDC_Core,Spine_2,800
+Spine_1,Leaf_1,400
+Spine_1,Leaf_2,400
+Spine_2,Leaf_3,400
+Spine_2,Leaf_4,400
+Leaf_1,LB_1,250
+Leaf_2,LB_1,250
+Leaf_3,LB_2,250
+Leaf_4,LB_2,250
+LB_1,DRC_Storage,300
+LB_2,DRC_Storage,300
+Leaf_1,Leaf_2,150
+Leaf_3,Leaf_4,150
