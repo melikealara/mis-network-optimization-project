@@ -18,7 +18,7 @@ To meet Tier-III standards, the infrastructure is designed using a **Cisco Spine
 * **Leaf Layer:** Connects servers, load balancers, and external storage to the network.
 * This model guarantees predictability, low latency, and prevents network loops, allowing traffic to reach any destination with a minimal number of hops.
 
-## 4. Nodes and Edges & Data Assumptions
+## 4. Nodes and Edges
 
 **Data Assumptions & Units:**
 * **Capacity Unit:** All edge capacities are measured in **Mbps (Megabits per second)**. *(Note: While modern Cisco Data Centers operate at 40/100 Gbps, the dataset values have been proportionately scaled down to Mbps for the purpose of this educational simulation).*
@@ -34,18 +34,43 @@ To meet Tier-III standards, the infrastructure is designed using a **Cisco Spine
 | `LB_1`, `LB_2` | Bottleneck | Load Balancers directing traffic |
 | `DRC_Storage` | Sink | Disaster Recovery Center Storage (Destination) |
 
-**Edges Definition:**
-The dataset (`network.csv`) contains 3 columns:
+**Edges (Network Links):**
+In this model, edges represent the physical **fiber optic connections** routing data between the network devices. 
+
+**Edges Capacity Matrix (`network.csv`):**
+The dataset defining the infrastructure consists of the following localized connections:
+
+| Source Node | Target Node | Link Capacity |
+| :--- | :--- | :--- |
+| `PDC_Core` | `Spine_1` | 800 Mbps |
+| `PDC_Core` | `Spine_2` | 800 Mbps |
+| `Spine_1` | `Leaf_1` | 400 Mbps |
+| `Spine_1` | `Leaf_2` | 400 Mbps |
+| `Spine_2` | `Leaf_3` | 400 Mbps |
+| `Spine_2` | `Leaf_4` | 400 Mbps |
+| `Leaf_1` | `LB_1` | 250 Mbps |
+| `Leaf_2` | `LB_1` | 250 Mbps |
+| `Leaf_3` | `LB_2` | 250 Mbps |
+| `Leaf_4` | `LB_2` | 250 Mbps |
+| `LB_1` | `DRC_Storage` | 300 Mbps |
+| `LB_2` | `DRC_Storage` | 300 Mbps |
+| `Leaf_1` | `Leaf_2` | 150 Mbps |
+| `Leaf_3` | `Leaf_4` | 150 Mbps |
+
+**Dataset Structure (`network.csv`):**
+These physical edges are mathematically represented in the dataset using 3 columns:
 1. `source`: The starting node of the fiber link.
 2. `target`: The receiving node of the fiber link.
-3. `capacity`: The maximum bandwidth (in Mbps) that the link can handle.
+3. `capacity`: The maximum bandwidth (in Mbps) that the specific link can handle.
 
 ## 5. Selected Algorithm
 The analysis utilizes the **Max-Flow Min-Cut Theorem** (Ford & Fulkerson, 1956). This fundamental concept in optimization theory states that the maximum amount of flow passing from the source to the sink is equal to the total weight of the edges in a minimum cut. 
 
 Mathematically, it is expressed as:
+
 $$ \max f(S, T) = \min c(S, T) $$
-*Where $f(S, T)$ represents the total data flow from the Primary Data Center (Source) to the Disaster Recovery Center (Sink), and $c(S, T)$ represents the capacity of the network's bottleneck (the Minimum Cut).*
+
+Where $f(S, T)$ represents the total data flow from the Primary Data Center (Source) to the Disaster Recovery Center (Sink), and $c(S, T)$ represents the capacity of the network's bottleneck (the Minimum Cut).
 
 The model is computationally solved using the Python `networkx` library, ensuring that data transmission adheres strictly to the physical capacity constraints of the fiber optic edges.
 
